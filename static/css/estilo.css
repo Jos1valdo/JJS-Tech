@@ -1,0 +1,157 @@
+/* ---------- Cores e base ---------- */
+:root {
+  --fundo: #f4f5f7;
+  --card: #ffffff;
+  --texto: #1b1f24;
+  --suave: #667085;
+  --borda: #dfe3e8;
+  --azul: #1d5fd1;
+  --azul-claro: #e8f0fd;
+
+  --azul: #0a84ff;          /* azul principal da logo */
+  --azul-escuro: #0b63e5;   /* hover e detalhes */
+  --azul-claro: #e3f1ff;    /* fundo do item ativo */
+
+  --menu-fundo: #070b12;    /* o preto da logo */
+  --menu-texto: #c9d3df;    /* o prata da logo */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Menu lateral ---------- */
+.topo { display: none; }
+
+.menu {
+  width: 230px;
+  flex-shrink: 0;
+  background: var(--menu-fundo);
+  border-right: 0;
+  padding: 16px 10px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.menu a {
+  display: block;
+  padding: 10px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  color: var(--menu-texto);
+  text-decoration: none;
+}
+
+.menu a:hover { background: #121a26; }
+
+.menu a.ativo { 
+  background: var(--azul); 
+  color: var(--azul); 
+  font-weight: 600; 
+}
+
+/* ---------- Conteúdo ---------- */
+main {
+  flex: 1;
+  min-width: 0;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h2 { 
+  margin-top: 0; 
+  text-align: center;
+  font-size: 28px;
+  color: var(--azul);
+  margin-bottom: 20px;
+}
+
+/* ---------- Formulário ---------- */
+fieldset {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 14px;
+}
+
+legend { font-weight: 600; padding: 0 6px; }
+
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--suave);
+  margin: 10px 0 3px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+
+button {
+  background: var(--azul);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover { background: var(--azul-escuro); }
+
+/* Campos lado a lado: 3 colunas no PC, 1 no celular, sem media query */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 12px;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+  body { flex-direction: column; }
+
+  .topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--menu-fundo);
+    color: #fff;
+    border-bottom: 0;
+    padding: 10px 14px;
+  }
+
+  .topo button { background: var(--azul); }
+  .menu { display: none; width: 100%; height: auto; position: static; }
+  .menu.aberto { display: block; }
+  .menu h1 { display: none; }
+
+  main { padding: 14px; }
+  button { padding: 12px 16px; }   /* mais fácil de tocar */
+}
+
+form {
+  max-width: 800px;
+  margin: 0 auto;
+}
