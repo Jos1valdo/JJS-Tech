@@ -29,6 +29,14 @@ body {
   min-height: 100vh;
 }
 
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+}
+
+button { transition: background 0.15s; }
+
 /* ---------- Menu lateral ---------- */
 .topo { display: none; }
 
@@ -73,24 +81,30 @@ body {
 main {
   flex: 1;
   min-width: 0;
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 24px;
 }
 
 h2 { 
   margin-top: 0; 
-  text-align: center;
+  text-align: left;
   font-size: 28px;
   color: var(--azul);
-  margin-bottom: 20px;
+  margin-bottom: 4px;
+}
+
+.subtitulo {
+  margin: 0 0 8px;
+  color: var(--suave);
 }
 
 /* ---------- Formulário ---------- */
 fieldset {
   position: relative;
   background: var(--cinza-card);
-  border: 1px solid var(--borda);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  border: 1px solid #d5dce5;
   border-radius: 12px;
   padding: 16px;
   margin: 38px 0 14px;
@@ -135,6 +149,37 @@ button {
 
 button:hover { background: var(--azul-escuro); }
 
+.layout-os {
+  display: grid;
+  grid-template-columns: 1fr 320px;   /* coluna larga + coluna lateral */
+  gap: 24px;
+}
+
+.col-lateral {
+  position: sticky;      /* acompanha a rolagem */
+  top: 12px;
+  align-self: start;
+}
+
+.btn-salvar {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.btn-cancelar {
+  display: block;
+  text-align: center;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  color: var(--texto);
+  text-decoration: none;
+  background: var(--card);
+}
+
 /* Campos lado a lado: 3 colunas no PC, 1 no celular, sem media query */
 .grade {
   display: grid;
@@ -145,6 +190,11 @@ button:hover { background: var(--azul-escuro); }
 /* ---------- Celular ---------- */
 @media (max-width: 720px) {
   body { flex-direction: column; }
+
+@media (max-width: 1000px) {
+  .layout-os { grid-template-columns: 1fr; }   /* uma coluna no celular/tablet */
+  .col-lateral { position: static; }
+}
 
   .topo {
     display: flex;
@@ -165,7 +215,53 @@ button:hover { background: var(--azul-escuro); }
   button { padding: 12px 16px; }   /* mais fácil de tocar */
 }
 
-form {
-  max-width: 800px;
-  margin: 0 auto;
+.item {
+  display: grid;
+  grid-template-columns: 1fr 140px 40px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.item input { margin: 0; }
+
+.btn-remover {
+  background: transparent;
+  color: #c0362c;
+  border: 1px solid var(--borda);
+  padding: 0;
+}
+
+.btn-remover:hover { background: #fdecea; }
+
+.btn-secundario {
+  background: transparent;
+  color: var(--azul);
+  border: 1px dashed var(--azul);
+  width: 100%;
+  margin-top: 4px;
+}
+
+.btn-secundario:hover { background: var(--azul-claro); }
+
+.resumo {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+}
+
+.resumo div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  color: var(--suave);
+}
+
+.resumo .total {
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .item { grid-template-columns: 1fr 100px 40px; }
 }
