@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="{{url_for('static', filename='img/favicon.svg')}}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
 </head>
+
 <body>
 
   <header class="topo">
@@ -17,10 +19,12 @@
   <aside class="menu" id="menu">
     <img src="{{ url_for('static', filename='img/logo.png') }}" alt="JJS Tech" class="logo">
     <a href="{{ url_for('index') }}" class="{{ 'ativo' if ativo == 'index' }}">Início</a>
-    <a href="{{ url_for('nova_os') }}" class="{{ 'ativo' if ativo == 'nova' }}">Nova OS</a>
+    <a href="{{ url_for('nova_os') }}" class="{{ 'ativo' if ativo == 'nova' }}">Nova Ordem de Serviço</a>
     <a href="{{ url_for('lista', status='orcamento') }}" class="{{ 'ativo' if ativo == 'orcamento' }}">Orçamentos</a>
-    <a href="{{ url_for('lista', status='aprovado') }}" class="{{ 'ativo' if ativo == 'aprovado' }}">Serviços pendentes</a>
+    <a href="{{ url_for('lista', status='aprovado') }}" class="{{ 'ativo' if ativo == 'aprovado' }}">Serviços
+      pendentes</a>
     <a href="{{ url_for('lista', status='finalizado') }}" class="{{ 'ativo' if ativo == 'finalizado' }}">Finalizados</a>
+
   </aside>
 
   <main>
@@ -28,5 +32,8 @@
   </main>
 
   <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
+
 </html>
