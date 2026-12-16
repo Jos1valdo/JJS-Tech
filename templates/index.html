@@ -1,6 +1,37 @@
 {% extends "base.html" %}
 
+{% block titulo %}Início{% endblock %}
+
 {% block conteudo %}
-  <h2>Início</h2>
-  <p>Bem-vindo ao sistema de ordens de serviço.</p>
+<h2>Visão Geral</h2>
+<p class="subtitulo">Um resumo geral da assistência, {{ session['usuario'] }}.</p>
+
+<div class="cartoes">
+
+  <a href="{{ url_for('lista', status='orcamento') }}" class="cartao cartao-amarelo">
+    <span class="cartao-titulo">Aguardando aprovação</span>
+    <span class="cartao-numero">{{ resumo.orcamento.qtd }}</span>
+    <span class="cartao-valor">R$ {{ '%.2f'|format(resumo.orcamento.valor) }}</span>
+  </a>
+
+  <a href="{{ url_for('lista', status='aprovado') }}" class="cartao cartao-azul">
+    <span class="cartao-titulo">Serviços pendentes</span>
+    <span class="cartao-numero">{{ resumo.aprovado.qtd }}</span>
+    <span class="cartao-valor">R$ {{ '%.2f'|format(resumo.aprovado.valor) }}</span>
+  </a>
+
+  <a href="{{ url_for('lista', status='finalizado') }}" class="cartao cartao-verde">
+    <span class="cartao-titulo">Finalizados</span>
+    <span class="cartao-numero">{{ resumo.finalizado.qtd }}</span>
+    <span class="cartao-valor">R$ {{ '%.2f'|format(resumo.finalizado.valor) }}</span>
+  </a>
+
+</div>
+
+<div class="acoes-rapidas">
+  <a href="{{ url_for('nova_os') }}" class="btn-salvar btn-link">+ Nova ordem de serviço</a>
+</div>
+
+<h3 class="titulo-secao">Últimas ordens de serviço</h3>
+<div class="vazio">Nenhuma ordem de serviço cadastrada ainda.</div>
 {% endblock %}
