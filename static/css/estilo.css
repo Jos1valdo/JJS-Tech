@@ -41,6 +41,8 @@ button { transition: background 0.15s; }
 .topo { display: none; }
 
 .menu {
+  display: flex;
+  flex-direction: column;
   width: 230px;
   flex-shrink: 0;
   background: var(--menu-fundo);
@@ -196,6 +198,9 @@ button:hover { background: var(--azul-escuro); }
   .col-lateral { position: static; }
 }
 
+@media (max-width: 720px) {
+  .item { grid-template-columns: 1fr 100px 40px; }
+}
   .topo {
     display: flex;
     align-items: center;
@@ -208,7 +213,7 @@ button:hover { background: var(--azul-escuro); }
 
   .topo button { background: var(--azul); }
   .menu { display: none; width: 100%; height: auto; position: static; }
-  .menu.aberto { display: block; }
+  .menu.aberto { display: flex; }
   .menu h1 { display: none; }
 
   main { padding: 14px; }
@@ -262,6 +267,65 @@ button:hover { background: var(--azul-escuro); }
   font-weight: 700;
 }
 
-@media (max-width: 720px) {
-  .item { grid-template-columns: 1fr 100px 40px; }
+
+
+
+/* ---------- Rodapé do menu ---------- */
+.rodape-menu {
+  margin-top: auto;                /* empurra para o final do menu */
+  padding-top: 12px;
+  border-top: 1px solid #1b2433;
+}
+
+.usuario {
+  padding: 4px 10px 8px;
+  font-size: 13px;
+  color: #8896a8;
+}
+
+.usuario strong { color: var(--menu-texto); }
+
+.menu .sair { color: #ff8a80; }
+.menu .sair:hover { background: #2a1416; color: #ffb4ac; }
+
+/* ---------- Página de login ---------- */
+.login-page {
+  align-items: center;
+  justify-content: center;
+  background: var(--menu-fundo);
+  padding: 16px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.login-logo {
+  display: block;
+  width: 75%;
+  margin: 0 auto 18px;
+  border-radius: 8px;
+}
+
+.login-box h1 {
+  font-size: 18px;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.login-box .btn-salvar { margin-top: 18px; }
+
+.alerta {
+  background: #fdecea;
+  color: #a52a20;
+  border: 1px solid #f3b9b3;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 8px;
 }
