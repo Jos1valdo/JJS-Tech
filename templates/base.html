@@ -21,10 +21,14 @@
     <a href="{{ url_for('index') }}" class="{{ 'ativo' if ativo == 'index' }}">Início</a>
     <a href="{{ url_for('nova_os') }}" class="{{ 'ativo' if ativo == 'nova' }}">Nova Ordem de Serviço</a>
     <a href="{{ url_for('lista', status='orcamento') }}" class="{{ 'ativo' if ativo == 'orcamento' }}">Orçamentos</a>
-    <a href="{{ url_for('lista', status='aprovado') }}" class="{{ 'ativo' if ativo == 'aprovado' }}">Serviços
-      pendentes</a>
+    <a href="{{ url_for('lista', status='aprovado') }}" class="{{ 'ativo' if ativo == 'aprovado' }}">Serviços pendentes</a>
     <a href="{{ url_for('lista', status='finalizado') }}" class="{{ 'ativo' if ativo == 'finalizado' }}">Finalizados</a>
 
+    <div class="rodape-menu">
+      <div class="usuario">Logado como <strong>{{ session['usuario'] }}</strong></div>
+      <a href="{{ url_for('sair') }}" class="sair">Sair do sistema</a>
+    </div>
+    
   </aside>
 
   <main>
@@ -36,4 +40,4 @@
   {% block scripts %}{% endblock %}
 </body>
 
-</html> 
+</html>
