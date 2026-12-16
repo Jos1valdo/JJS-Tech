@@ -18,7 +18,7 @@
 
   <aside class="menu" id="menu">
     <img src="{{ url_for('static', filename='img/logo.png') }}" alt="JJS Tech" class="logo">
-    <a href="{{ url_for('index') }}" class="{{ 'ativo' if ativo == 'index' }}">Início</a>
+    <a href="{{ url_for('index') }}" class="{{ 'ativo' if ativo == 'index' }}">Visão Geral</a>
     <a href="{{ url_for('nova_os') }}" class="{{ 'ativo' if ativo == 'nova' }}">Nova Ordem de Serviço</a>
     <a href="{{ url_for('lista', status='orcamento') }}" class="{{ 'ativo' if ativo == 'orcamento' }}">Orçamentos</a>
     <a href="{{ url_for('lista', status='aprovado') }}" class="{{ 'ativo' if ativo == 'aprovado' }}">Serviços pendentes</a>
