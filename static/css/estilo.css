@@ -101,6 +101,67 @@ h2 {
   color: var(--suave);
 }
 
+/* ---------- Painel inicial ---------- */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  background: var(--card);
+  border-radius: 14px;
+  border-left: 5px solid var(--azul);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  color: var(--texto);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.cartao:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 24, 40, 0.12);
+}
+
+.cartao-amarelo { border-left-color: #f0a020; }
+.cartao-azul    { border-left-color: var(--azul); }
+.cartao-verde   { border-left-color: #22a06b; }
+
+.cartao-titulo { font-size: 13px; color: var(--suave); }
+.cartao-numero { font-size: 34px; font-weight: 700; line-height: 1.1; }
+.cartao-valor  { font-size: 14px; color: var(--suave); }
+
+.acoes-rapidas { margin-bottom: 8px; }
+
+.btn-link {
+  display: inline-block;
+  width: auto;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--azul);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-link:hover { background: var(--azul-escuro); }
+
+.titulo-secao { margin: 28px 0 10px; }
+
+.vazio {
+  padding: 28px;
+  text-align: center;
+  color: var(--suave);
+  background: var(--card);
+  border: 1px dashed var(--borda);
+  border-radius: 12px;
+}
+
 /* ---------- Formulário ---------- */
 fieldset {
   position: relative;
