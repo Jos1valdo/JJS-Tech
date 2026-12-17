@@ -328,9 +328,6 @@ button:hover { background: var(--azul-escuro); }
   font-weight: 700;
 }
 
-
-
-
 /* ---------- Rodapé do menu ---------- */
 .rodape-menu {
   margin-top: auto;                /* empurra para o final do menu */
