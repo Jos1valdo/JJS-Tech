@@ -32,6 +32,12 @@
   </aside>
 
   <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <div class="alerta alerta-{{ categoria }}">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+
     {% block conteudo %}{% endblock %}
   </main>
 

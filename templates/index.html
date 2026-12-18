@@ -11,19 +11,19 @@
   <a href="{{ url_for('lista', status='orcamento') }}" class="cartao cartao-amarelo">
     <span class="cartao-titulo">Aguardando aprovação</span>
     <span class="cartao-numero">{{ resumo.orcamento.qtd }}</span>
-    <span class="cartao-valor">R$ {{ '%.2f'|format(resumo.orcamento.valor) }}</span>
+    <span class="cartao-valor">{{ resumo.orcamento.valor|brl }}</span>
   </a>
 
   <a href="{{ url_for('lista', status='aprovado') }}" class="cartao cartao-azul">
     <span class="cartao-titulo">Serviços pendentes</span>
     <span class="cartao-numero">{{ resumo.aprovado.qtd }}</span>
-    <span class="cartao-valor">R$ {{ '%.2f'|format(resumo.aprovado.valor) }}</span>
+    <span class="cartao-valor">{{ resumo.orcamento.valor|brl }}</span>
   </a>
 
   <a href="{{ url_for('lista', status='finalizado') }}" class="cartao cartao-verde">
     <span class="cartao-titulo">Finalizados</span>
     <span class="cartao-numero">{{ resumo.finalizado.qtd }}</span>
-    <span class="cartao-valor">R$ {{ '%.2f'|format(resumo.finalizado.valor) }}</span>
+    <span class="cartao-valor">{{ resumo.orcamento.valor|brl }}</span>
   </a>
 
 </div>

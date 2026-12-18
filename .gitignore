@@ -1,0 +1,21 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Banco de dados e fotos de clientes (dados sensíveis)
+instance/
+*.sqlite
+*.db
+static/uploads/
+
+# Credenciais e configurações locais
+.env
+
+# Editor e sistema
+.vscode/
+.DS_Store
+Thumbs.db
