@@ -204,12 +204,12 @@ Acesse `http://127.0.0.1:5000` e entre com o usuário `admin` e a senha definida
 
 ## Autor
 
-**[Seu nome]**
-Estudante de [seu curso] e fundador da JJS Tech.
+**Josivaldo João dos Santos**
+Estudante de Ciência da Computação e fundador da JJS Tech.
 
-LinkedIn: [link do seu perfil]
-GitHub: [link do seu perfil]
+LinkedIn: https://www.linkedin.com/in/josivaldojo%C3%A3o/
+GitHub: https://github.com/Jos1valdo
 
 ## Licença
 
-Projeto de uso pessoal e de portfólio. Todos os direitos reservados ao autor. A licença será definida quando o sistema for aberto para uso comercial.
+Projeto de uso pessoal e de portfólio. Todos os direitos reservados ao autor.
