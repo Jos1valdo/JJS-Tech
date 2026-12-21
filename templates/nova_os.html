@@ -88,8 +88,10 @@
 
     <fieldset>
       <legend>Fotos do equipamento</legend>
-      <label for="fotos">Registre o estado do aparelho na entrada</label>
-      <input type="file" id="fotos" name="fotos" accept="image/*" capture="environment" multiple>
+      <label for="fotos">Registre o estado do aparelho na entrada (até 10 fotos)</label>
+      <input type="file" id="fotos" name="fotos" accept="image/*" multiple>
+      <div id="contador-fotos" class="suave"></div>
+      <div id="previa-fotos" class="galeria"></div>
     </fieldset>
 
     <fieldset>
