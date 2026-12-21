@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block titulo %}OS nº {{ ordem.id }}{% endblock %}
+
+{% block conteudo %}
+<div class="detalhe-topo">
+  <div>
+    <h2>OS nº {{ ordem.id }}</h2>
+    <p class="subtitulo">Entrada em {{ ordem.criada_em|data_br }}</p>
+  </div>
+  <span class="tag tag-{{ ordem.status }}">{{ NOMES_STATUS[ordem.status] }}</span>
+</div>
+
+<div class="detalhe-grade">
+
+  <section class="bloco">
+    <h3>Cliente</h3>
+    <p><strong>{{ ordem.cliente }}</strong></p>
+    {% if ordem.telefone %}<p>{{ ordem.telefone }}</p>{% endif %}
+    {% if ordem.documento %}<p class="suave">{{ ordem.documento }}</p>{% endif %}
+  </section>
+
+  <section class="bloco">
+    <h3>Equipamento</h3>
+    <p><strong>{{ ordem.equipamento }}</strong>{% if ordem.marca %} · {{ ordem.marca }}{% endif %}</p>
+    {% if ordem.serie %}<p class="suave">Série/IMEI: {{ ordem.serie }}</p>{% endif %}
+  </section>
+
+</div>
+
+{% if ordem.defeito %}
+<section class="bloco">
+  <h3>Defeito relatado</h3>
+  <p class="texto-livre">{{ ordem.defeito }}</p>
+</section>
+{% endif %}
+
+{% if ordem.acessorios %}
+<section class="bloco">
+  <h3>Acessórios e estado do aparelho</h3>
+  <p class="texto-livre">{{ ordem.acessorios }}</p>
+</section>
+{% endif %}
+
+<section class="bloco">
+  <h3>Serviços e peças</h3>
+  {% if itens %}
+  <table class="tabela-itens">
+    {% for item in itens %}
+    <tr><td>{{ item.descricao }}</td><td class="direita">{{ item.valor|brl }}</td></tr>
+    {% endfor %}
+    {% if ordem.desconto %}
+    <tr class="suave"><td>Desconto</td><td class="direita">- {{ ordem.desconto|brl }}</td></tr>
+    {% endif %}
+    <tr class="linha-total"><td>Total</td><td class="direita">{{ ordem.total|brl }}</td></tr>
+  </table>
+  {% else %}
+    <p class="suave">Nenhum item lançado ainda.</p>
+  {% endif %}
+</section>
+
+{% if ordem.observacoes %}
+<section class="bloco">
+  <h3>Observações</h3>
+  <p class="texto-livre">{{ ordem.observacoes }}</p>
+</section>
+{% endif %}
+
+<section class="bloco">
+  <h3>Fotos do equipamento ({{ fotos|length }})</h3>
+
+  {% if fotos %}
+  <div class="galeria">
+    {% for f in fotos %}
+    <a href="{{ url_for('foto', nome=f.arquivo) }}" target="_blank" rel="noopener">
+      <img src="{{ url_for('foto', nome=f.arquivo) }}" alt="Foto do equipamento" loading="lazy">
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="suave">Nenhuma foto registrada.</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('enviar_fotos', ordem_id=ordem.id) }}"
+        enctype="multipart/form-data" class="form-fotos">
+    <input type="file" name="fotos" accept="image/*" multiple required>
+    <button type="submit">Adicionar fotos</button>
+  </form>
+</section>
+
+<div class="os-acoes">
+  <a href="{{ url_for('lista', status=ordem.status) }}" class="btn-sec">Voltar à lista</a>
+
+  {% if ordem.status == 'orcamento' %}
+    <form method="post" action="{{ url_for('aprovar', ordem_id=ordem.id) }}">
+      <button type="submit" class="btn-aprovar">Marcar aprovado</button>
+    </form>
+  {% elif ordem.status == 'aprovado' %}
+    <form method="post" action="{{ url_for('finalizar', ordem_id=ordem.id) }}"
+          onsubmit="return confirm('Marcar a OS nº {{ ordem.id }} como finalizada?')">
+      <button type="submit" class="btn-finalizar">Serviço finalizado</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
