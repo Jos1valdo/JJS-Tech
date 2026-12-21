@@ -3,15 +3,41 @@ from dotenv import load_dotenv
 from werkzeug.datastructures import MultiDict
 from banco import criar_tabelas, resumo_painel, salvar_ordem
 from functools import wraps
-from flask import (Flask, render_template, abort, request, redirect, url_for, session, flash)
+from flask import (Flask, render_template, abort, request, redirect, 
+                   url_for, session, flash, send_from_directory)
 from werkzeug.security import check_password_hash
 from banco import (criar_tabelas, resumo_painel, salvar_ordem,
-                   listar_ordens, mudar_status)
+                   listar_ordens, mudar_status, buscar_ordem, listar_itens, listar_fotos,
+                   adicionar_foto)
+from fotos import salvar_imagem, PASTA_FOTOS, MAX_FOTOS_POR_ENVIO
+
 load_dotenv() # lê o arquivo .env
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
+app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024  # 40 MB por envio
 criar_tabelas()
+
+def guardar_fotos(ordem_id, arquivos):
+    """Salva as fotos válidas. Devolve (salvas, recusadas)."""
+    arquivos = [a for a in arquivos if a and a.filename]
+    salvas = 0
+    recusadas = max(0, len(arquivos) - MAX_FOTOS_POR_ENVIO)
+
+    for arquivo in arquivos[:MAX_FOTOS_POR_ENVIO]:
+        nome = salvar_imagem(arquivo)
+        if nome:
+            adicionar_foto(ordem_id, nome)
+            salvas += 1
+        else:
+            recusadas += 1
+
+    return salvas, recusadas        # mesmo recuo do "for": fica FORA do laço
+
+@app.errorhandler(413)
+def envio_grande(erro):
+    flash("O envio passou do limite de 40 MB. Mande menos fotos por vez.", erro)
+    return redirect(request.referrer or url_for("index"))
 
 USUARIOS = {
     "admin": os.environ["ADMIN_HASH"]
@@ -154,9 +180,13 @@ def nova_os():
     }
 
     ordem_id = salvar_ordem(dados, itens)
-    flash(f"OS nº {ordem_id} salva com sucesso.", "ok")
-    return redirect(url_for("index"))
+    salvas, recusadas = guardar_fotos(ordem_id, request.files.getlist("fotos"))
 
+    flash(f"OS nº {ordem_id} salva com sucesso. {salvas} foto(s) anexada(s).", "ok")
+    if recusadas:
+        flash(f"{recusadas} arquivo(s) não foram aceitos como foto. "
+              "Você pode enviá-los de novo aqui nesta página.", "erro")
+    return redirect(url_for("detalhe", ordem_id=ordem_id))
 
 @app.route("/lista/<status>")
 @login_required
@@ -183,6 +213,39 @@ def finalizar(ordem_id):
     else:
         flash("Não foi possível finalizar: essa OS não está em andamento.", "erro")
     return redirect(url_for("lista", status="aprovado"))
+
+@app.route("/ordem/<int:ordem_id>")
+@login_required
+def detalhe(ordem_id):
+    ordem = buscar_ordem(ordem_id)
+    if ordem is None:
+        abort(404)
+    return render_template("detalhe.html", ordem=ordem, ativo=ordem["status"],
+                           itens=listar_itens(ordem_id), fotos=listar_fotos(ordem_id))
+
+
+@app.route("/ordem/<int:ordem_id>/fotos", methods=["POST"])
+@login_required
+def enviar_fotos(ordem_id):
+    if buscar_ordem(ordem_id) is None:
+        abort(404)
+
+    arquivos = [a for a in request.files.getlist("fotos") if a and a.filename]
+    if not arquivos:
+        flash("Escolha ao menos uma foto.", "erro")
+    else:
+        salvas, recusadas = guardar_fotos(ordem_id, arquivos)
+        if salvas:
+            flash(f"{salvas} foto(s) adicionada(s).", "ok")
+        if recusadas:
+            flash(f"{recusadas} arquivo(s) não foram aceitos como foto.", "erro")
+    return redirect(url_for("detalhe", ordem_id=ordem_id))
+
+
+@app.route("/fotos/<nome>")
+@login_required
+def foto(nome):
+    return send_from_directory(PASTA_FOTOS, nome)
 
 if __name__ == "__main__":
     app.run(debug=True) 
