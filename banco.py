@@ -74,6 +74,13 @@ def _garantir_tabelas(conexao):
             descricao TEXT NOT NULL,
             valor     REAL NOT NULL DEFAULT 0
         );
+
+        CREATE TABLE IF NOT EXISTS fotos (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            ordem_id    INTEGER NOT NULL REFERENCES ordens(id) ON DELETE CASCADE,
+            arquivo     TEXT NOT NULL, 
+            criada_em   TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+        );
     """)
 
 
@@ -179,3 +186,49 @@ def mudar_status(ordem_id, novo_status):
         )
     conexao.close()
     return cursor.rowcount == 1
+
+def buscar_ordem(ordem_id):
+    """Devolve a OS com subtotal e total, ou None se não existir."""
+    conexao = conectar()
+    ordem = conexao.execute(
+        """
+        SELECT o.*,
+               COALESCE(SUM(i.valor), 0)               AS subtotal,
+               COALESCE(SUM(i.valor), 0) - o.desconto  AS total
+        FROM ordens o
+        LEFT JOIN itens i ON i.ordem_id = o.id
+        WHERE o.id = ?
+        GROUP BY o.id
+        """,
+        (ordem_id,),
+    ).fetchone()
+    conexao.close()
+    return ordem
+
+
+def listar_itens(ordem_id):
+    conexao = conectar()
+    itens = conexao.execute(
+        "SELECT * FROM itens WHERE ordem_id = ? ORDER BY id", (ordem_id,)
+    ).fetchall()
+    conexao.close()
+    return itens
+
+
+def listar_fotos(ordem_id):
+    conexao = conectar()
+    fotos = conexao.execute(
+        "SELECT * FROM fotos WHERE ordem_id = ? ORDER BY id", (ordem_id,)
+    ).fetchall()
+    conexao.close()
+    return fotos
+
+
+def adicionar_foto(ordem_id, arquivo):
+    conexao = conectar()
+    with conexao:
+        conexao.execute(
+            "INSERT INTO fotos (ordem_id, arquivo) VALUES (?, ?)",
+            (ordem_id, arquivo),
+        )
+    conexao.close()
