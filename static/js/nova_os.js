@@ -52,3 +52,62 @@ desconto.addEventListener("input", calcular);
 
 calcular();
 
+// ---------- Fotos: acumula as escolhas e mostra prévia ----------
+const inputFotos = document.getElementById("fotos");
+const previa = document.getElementById("previa-fotos");
+const contador = document.getElementById("contador-fotos");
+const LIMITE_FOTOS = 10;
+let selecionadas = new DataTransfer();   // guarda as fotos acumuladas
+
+function chave(arquivo) {
+  return arquivo.name + "|" + arquivo.size + "|" + arquivo.lastModified;
+}
+
+function atualizarPrevia() {
+  previa.innerHTML = "";
+
+  Array.from(selecionadas.files).forEach(function (arquivo, indice) {
+    const caixa = document.createElement("div");
+    caixa.className = "foto-previa";
+
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(arquivo);
+    img.onload = function () { URL.revokeObjectURL(img.src); };
+
+    const remover = document.createElement("button");
+    remover.type = "button";
+    remover.textContent = "✕";
+    remover.title = "Remover foto";
+    remover.addEventListener("click", function () { removerFoto(indice); });
+
+    caixa.appendChild(img);
+    caixa.appendChild(remover);
+    previa.appendChild(caixa);
+  });
+
+  const total = selecionadas.files.length;
+  contador.textContent = total ? total + " foto(s) selecionada(s)" : "";
+  inputFotos.files = selecionadas.files;   // é isso que vai para o servidor
+}
+
+function removerFoto(indice) {
+  const novo = new DataTransfer();
+  Array.from(selecionadas.files).forEach(function (arquivo, i) {
+    if (i !== indice) novo.items.add(arquivo);
+  });
+  selecionadas = novo;
+  atualizarPrevia();
+}
+
+inputFotos.addEventListener("change", function () {
+  const jaTem = new Set(Array.from(selecionadas.files).map(chave));
+
+  Array.from(inputFotos.files).forEach(function (arquivo) {
+    if (!arquivo.type.startsWith("image/")) return;
+    if (jaTem.has(chave(arquivo))) return;                        // evita repetida
+    if (selecionadas.files.length >= LIMITE_FOTOS) return;        // respeita o limite
+    selecionadas.items.add(arquivo);
+  });
+
+  atualizarPrevia();
+});
