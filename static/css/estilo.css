@@ -489,3 +489,105 @@ button:hover { background: var(--azul-escuro); }
   .ultima-linha { grid-template-columns: 1fr auto; }
   .ultima-num, .ultima-total { display: none; }
 }
+
+/* ---------- Detalhe da OS ---------- */
+.detalhe-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.detalhe-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.bloco {
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+.bloco h3 { margin: 0 0 8px; font-size: 14px; color: var(--azul-escuro); }
+.bloco p  { margin: 4px 0; }
+.texto-livre { white-space: pre-line; }   /* respeita as quebras de linha digitadas */
+
+.tabela-itens { width: 100%; border-collapse: collapse; }
+.tabela-itens td { padding: 8px 0; border-bottom: 1px solid var(--borda); }
+.tabela-itens .direita { text-align: right; white-space: nowrap; }
+.tabela-itens .linha-total td { font-weight: 700; font-size: 17px; border-bottom: 0; padding-top: 12px; }
+
+/* ---------- Fotos ---------- */
+.galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.galeria img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;          /* corta para preencher o quadrado, sem distorcer */
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  display: block;
+}
+
+.galeria a:hover img { border-color: var(--azul); }
+
+.form-fotos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+}
+
+.form-fotos input { width: auto; flex: 1; min-width: 200px; }
+
+.foto-previa { position: relative; }
+
+.foto-previa button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+  line-height: 24px;
+}
+
+/* ---------- Botões de ação ---------- */
+.os-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-sec {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.btn-sec:hover { background: var(--fundo); }
+
+@media (max-width: 720px) {
+  .galeria img { width: 96px; height: 96px; }
+}
