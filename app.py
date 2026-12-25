@@ -10,11 +10,21 @@ from banco import (criar_tabelas, resumo_painel, salvar_ordem,
                    listar_ordens, mudar_status, buscar_ordem, listar_itens, listar_fotos,
                    adicionar_foto)
 from fotos import salvar_imagem, PASTA_FOTOS, MAX_FOTOS_POR_ENVIO
+from datetime import datetime
 
 load_dotenv() # lê o arquivo .env
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
+EMPRESA = {
+    "nome": os.environ.get("EMPRESA_NOME", "Assistência Técnica"),
+    "slogan": os.environ.get("EMPRESA, SLOGAN", ""),
+    "telefone": os.environ.get("EMPRESA_TELEFONE", ""),
+    "endereco": os.environ.get("EMPRESA_ENDERECO", ""),
+    "cnpj": os.environ.get("EMPRESA_CNPJ", ""),
+    "garantia_dias": os.environ.get("GARANTIA_DIAS", "90"),
+    "validade_dias": os.environ.get("VALIDADE_ORCAMENTO_DIAS", "7"),
+}
 app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024  # 40 MB por envio
 criar_tabelas()
 
@@ -247,6 +257,25 @@ def enviar_fotos(ordem_id):
 def foto(nome):
     return send_from_directory(PASTA_FOTOS, nome)
 
+
+@app.route("/ordem/<int:ordem_id>/documento")
+@login_required
+def documento(ordem_id):
+    ordem = buscar_ordem(ordem_id)
+    if ordem is None:
+        abort(404)
+
+    com_fotos = request.args.get("fotos") == "1"
+
+    return render_template(
+        "documento.html",
+        ordem=ordem,
+        itens=listar_itens(ordem_id),
+        fotos=listar_fotos(ordem_id) if com_fotos else [],
+        com_fotos=com_fotos,
+        empresa=EMPRESA,
+        emitido=datetime.now().strftime("%d/%m/%Y às %H:%M"),
+    )
+
 if __name__ == "__main__":
     app.run(debug=True) 
-
