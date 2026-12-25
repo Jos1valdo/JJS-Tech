@@ -1,0 +1,176 @@
+* { box-sizing: border-box; }
+
+body.doc-body {
+  margin: 0;
+  background: #cfd5dd;
+  color: #111;
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;          /* imprime as cores de fundo */
+}
+
+/* ---------- Barra de ações (só na tela) ---------- */
+.barra-doc {
+  position: sticky;
+  bottom: 0;                    /* gruda no fim da tela enquanto você rola */
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  /*background: #fff;
+  border-top: 1px solid #b9c2cd;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);*/
+}
+
+.bt {
+  background: #0a84ff;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.bt:hover { background: #0b63e5; }
+.bt-sec { background: #fff; color: #111; border: 1px solid #b9c2cd; }
+.bt-sec:hover { background: #eef1f5; }
+.dica { color: #4b5666; font-size: 12px; }
+
+/* ---------- A "folha" ---------- */
+.folha {
+  width: 210mm;
+  max-width: 100%;
+  margin: 28px auto 24px;
+  padding: 14mm;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 3px solid #0a84ff;
+}
+
+.marca { display: flex; gap: 12px; align-items: center; }
+.marca img { height: 54px; width: auto; }
+.dados-empresa { font-size: 12px; line-height: 1.35; }
+.dados-empresa strong { font-size: 15px; }
+
+.identificacao { text-align: right; }
+.identificacao .tipo { font-size: 12px; font-weight: 700; color: #0b63e5; letter-spacing: 0.5px; }
+.identificacao .numero { font-size: 24px; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+
+/* ---------- Blocos ---------- */
+.duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.caixa {
+  border: 1px solid #cfd6df;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+
+.duas .caixa { margin-bottom: 0; }
+
+.caixa h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #0b63e5;
+}
+
+.caixa p { margin: 3px 0; }
+.livre { white-space: pre-line; }
+
+/* ---------- Tabela de itens ---------- */
+.itens { width: 100%; border-collapse: collapse; }
+.itens th { background: #eef3fb; text-align: left; padding: 6px 8px; font-size: 12px; }
+.itens td { padding: 6px 8px; border-bottom: 1px solid #e1e6ec; }
+.itens .dir { text-align: right; white-space: nowrap; }
+.itens tr { break-inside: avoid; }
+.itens tfoot td { border-bottom: 0; padding-top: 4px; }
+.itens .total td { font-size: 16px; font-weight: 800; border-top: 2px solid #111; padding-top: 8px; }
+.vazio-doc { color: #5b6778; font-style: italic; }
+
+/* ---------- Termos e assinaturas ---------- */
+.termos ol { margin: 0; padding-left: 18px; font-size: 11.5px; }
+.termos li { margin-bottom: 3px; }
+
+.assinaturas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin: 38px 0 18px;
+  break-inside: avoid;
+}
+
+.assinaturas div {
+  border-top: 1px solid #111;
+  padding-top: 4px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.assinaturas span { display: block; font-weight: 700; }
+
+/* ---------- Fotos ---------- */
+.grade-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.grade-fotos img {
+  width: 100%;
+  height: 52mm;
+  object-fit: cover;
+  border: 1px solid #cfd6df;
+  border-radius: 6px;
+  break-inside: avoid;
+}
+
+.rodape-doc { margin-top: 10px; text-align: center; font-size: 10.5px; color: #5b6778; }
+
+/* ---------- Celular (tela) ---------- */
+@media (max-width: 800px) {
+  .folha { padding: 14px; margin-top: 12px;}
+  .cabecalho { flex-direction: column; }
+  .identificacao { text-align: left; }
+  .duas { grid-template-columns: 1fr; }
+  .duas .caixa { margin-bottom: 0; }
+  .grade-fotos { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Papel ---------- */
+@page { size: A4; margin: 10mm; }
+
+@media print {
+  body.doc-body { background: #fff; }
+  .nao-imprimir { display: none !important; }
+
+  .folha {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* garante o layout de papel mesmo se o PDF for gerado no celular */
+  .cabecalho { flex-direction: row; }
+  .identificacao { text-align: right; }
+  .duas { grid-template-columns: 1fr 1fr; }
+  .grade-fotos { grid-template-columns: repeat(3, 1fr); }
+}
