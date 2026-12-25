@@ -90,7 +90,9 @@
 
 <div class="os-acoes">
   <a href="{{ url_for('lista', status=ordem.status) }}" class="btn-sec">Voltar à lista</a>
-
+  <a href="{{ url_for('documento', ordem_id=ordem.id) }}" class="btn-sec" target="_blank" rel="noopener">Documento / PDF</a>
+  <a href="{{ url_for('documento', ordem_id=ordem.id) }}" class="btn-sec" target="_blank" rel="noopener">Imprimir / PDF</a>
+  
   {% if ordem.status == 'orcamento' %}
     <form method="post" action="{{ url_for('aprovar', ordem_id=ordem.id) }}">
       <button type="submit" class="btn-aprovar">Marcar aprovado</button>
