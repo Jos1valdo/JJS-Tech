@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if ordem.status == 'orcamento' %}Orcamento{% else %}OS{% endif %} {{ ordem.id }} - {{ ordem.cliente }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/documento.css') }}">
+</head>
+<body class="doc-body">
+
+  <main class="folha">
+
+    <header class="cabecalho">
+      <div class="marca">
+        <img src="{{ url_for('static', filename='img/logo-impressao.png') }}" alt="{{ empresa.nome }}">
+        <div class="dados-empresa">
+          <strong>{{ empresa.nome }}</strong>
+          {% if empresa.slogan %}<div>{{ empresa.slogan }}</div>{% endif %}
+          {% if empresa.telefone %}<div>{{ empresa.telefone }}</div>{% endif %}
+          {% if empresa.endereco %}<div>{{ empresa.endereco }}</div>{% endif %}
+          {% if empresa.cnpj %}<div>CNPJ: {{ empresa.cnpj }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="identificacao">
+        <div class="tipo">{% if ordem.status == 'orcamento' %}ORÇAMENTO{% else %}ORDEM DE SERVIÇO{% endif %}</div>
+        <div class="numero">nº {{ '%04d'|format(ordem.id) }}</div>
+        <div>Entrada: {{ ordem.criada_em|data_br }}</div>
+        <div>Situação: {{ NOMES_STATUS[ordem.status] }}</div>
+      </div>
+    </header>
+
+    <section class="duas">
+      <div class="caixa">
+        <h3>Cliente</h3>
+        <p><strong>{{ ordem.cliente }}</strong></p>
+        {% if ordem.telefone %}<p>Telefone: {{ ordem.telefone }}</p>{% endif %}
+        {% if ordem.documento %}<p>CPF/CNPJ: {{ ordem.documento }}</p>{% endif %}
+      </div>
+      <div class="caixa">
+        <h3>Equipamento</h3>
+        <p><strong>{{ ordem.equipamento }}</strong>{% if ordem.marca %} - {{ ordem.marca }}{% endif %}</p>
+        {% if ordem.serie %}<p>Série/IMEI: {{ ordem.serie }}</p>{% endif %}
+      </div>
+    </section>
+
+    {% if ordem.defeito %}
+    <section class="caixa">
+      <h3>Defeito relatado</h3>
+      <p class="livre">{{ ordem.defeito }}</p>
+    </section>
+    {% endif %}
+
+    {% if ordem.acessorios %}
+    <section class="caixa">
+      <h3>Acessórios deixados e estado do aparelho na entrada</h3>
+      <p class="livre">{{ ordem.acessorios }}</p>
+    </section>
+    {% endif %}
+
+    <section class="caixa">
+      <h3>Serviços e peças</h3>
+      <table class="itens">
+        <thead>
+          <tr><th>Descrição</th><th class="dir">Valor</th></tr>
+        </thead>
+        <tbody>
+          {% for item in itens %}
+          <tr><td>{{ item.descricao }}</td><td class="dir">{{ item.valor|brl }}</td></tr>
+          {% else %}
+          <tr><td colspan="2" class="vazio-doc">Serviços a definir após o diagnóstico.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          {% if ordem.desconto %}
+          <tr><td>Subtotal</td><td class="dir">{{ ordem.subtotal|brl }}</td></tr>
+          <tr><td>Desconto</td><td class="dir">- {{ ordem.desconto|brl }}</td></tr>
+          {% endif %}
+          <tr class="total"><td>Total</td><td class="dir">{{ ordem.total|brl }}</td></tr>
+        </tfoot>
+      </table>
+    </section>
+
+    {% if ordem.observacoes %}
+    <section class="caixa">
+      <h3>Observações</h3>
+      <p class="livre">{{ ordem.observacoes }}</p>
+    </section>
+    {% endif %}
+
+    <section class="caixa termos">
+      <h3>Termos e condições</h3>
+      <ol>
+        {% if ordem.status == 'orcamento' %}
+        <li>Este orçamento é válido por {{ empresa.validade_dias }} dias.</li>
+        {% endif %}
+        <li>Garantia de {{ empresa.garantia_dias }} dias sobre o serviço executado e as peças substituídas, contada da data de entrega do equipamento.</li>
+        <li>A garantia não cobre danos por mau uso, quedas, contato com líquidos, violação de lacres ou defeitos diferentes do que foi reparado.</li>
+        <li>A retirada do equipamento é feita mediante apresentação deste documento ou de documento oficial com foto do titular.</li>
+        {% if com_fotos and fotos %}
+        <li>As fotografias anexadas a este documento registram o estado do equipamento no momento da entrada.</li>
+        {% else %}
+        <li>O estado do equipamento na entrada é registrado por fotografias, arquivadas no sistema da assistência.</li>
+        {% endif %}
+      </ol>
+    </section>
+
+    <section class="assinaturas">
+      <div><span>{{ ordem.cliente }}</span>Assinatura do cliente</div>
+      <div><span>{{ empresa.nome }}</span>Assinatura da assistência</div>
+    </section>
+
+    {% if fotos %}
+    <section class="caixa fotos-doc">
+      <h3>Registro fotográfico na entrada ({{ fotos|length }})</h3>
+      <div class="grade-fotos">
+        {% for f in fotos %}
+        <img src="{{ url_for('foto', nome=f.arquivo) }}" alt="Foto {{ loop.index }} do equipamento">
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    
+    <footer class="rodape-doc">Documento emitido em {{ emitido }}</footer>
+  </main>
+
+    <div class="barra-doc nao-imprimir">
+        <a href="{{ url_for('detalhe', ordem_id=ordem.id) }}" class="bt bt-sec">Voltar</a>
+
+        {% if com_fotos %}
+        <a href="{{ url_for('documento', ordem_id=ordem.id) }}" class="bt bt-sec">Sem fotos</a>
+        {% else %}
+        <a href="{{ url_for('documento', ordem_id=ordem.id, fotos=1) }}" class="bt bt-sec">Incluir fotos</a>
+        {% endif %}
+        
+        <button type="button" class="bt" onclick="window.print()">Imprimir / Salvar PDF</button>
+    </div>
+</body>
+</html>
