@@ -33,14 +33,14 @@ Um sistema web em que cada aparelho que entra na assistência vira um registro c
 - [x] Modelagem do banco de dados com relacionamento entre ordens e itens
 - [x] Interface responsiva, para uso no computador e no celular
 - [x] Identidade visual própria (logo, ícone da aba e paleta de cores)
+- [x] Salvar a OS pelo formulário no banco de dados
+- [x] Listagens por status: orçamentos, serviços pendentes e finalizados
+- [x] Fluxo de status: orçamento, aprovado e finalizado, com registro de data de cada etapa
+- [x] Upload de fotos do aparelho na entrada (com abertura direta da câmera no celular)
+- [x] Documento da OS pronto para impressão e geração de PDF
 
 ### Em desenvolvimento
 
-- [ ] Salvar a OS pelo formulário no banco de dados
-- [ ] Listagens por status: orçamentos, serviços pendentes e finalizados
-- [ ] Fluxo de status: orçamento, aprovado e finalizado, com registro de data de cada etapa
-- [ ] Upload de fotos do aparelho na entrada (com abertura direta da câmera no celular)
-- [ ] Documento da OS pronto para impressão e geração de PDF
 - [ ] Edição e exclusão de ordens de serviço
 - [ ] Busca por cliente, equipamento ou número da OS
 - [ ] Histórico de ordens por cliente
