@@ -99,7 +99,7 @@
         <li>A garantia não cobre danos por mau uso, quedas, contato com líquidos, violação de lacres ou defeitos diferentes do que foi reparado.</li>
         <li>A retirada do equipamento é feita mediante apresentação deste documento ou de documento oficial com foto do titular.</li>
         {% if com_fotos and fotos %}
-        <li>As fotografias anexadas a este documento registram o estado do equipamento no momento da entrada.</li>
+        <li>O estado do equipamento na entrada está registrado nas fotografias da página de anexo deste documento.</li>
         {% else %}
         <li>O estado do equipamento na entrada é registrado por fotografias, arquivadas no sistema da assistência.</li>
         {% endif %}
@@ -111,19 +111,38 @@
       <div><span>{{ empresa.nome }}</span>Assinatura da assistência</div>
     </section>
 
-    {% if fotos %}
-    <section class="caixa fotos-doc">
-      <h3>Registro fotográfico na entrada ({{ fotos|length }})</h3>
-      <div class="grade-fotos">
-        {% for f in fotos %}
-        <img src="{{ url_for('foto', nome=f.arquivo) }}" alt="Foto {{ loop.index }} do equipamento">
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-    
     <footer class="rodape-doc">Documento emitido em {{ emitido }}</footer>
   </main>
+
+    {% if com_fotos and fotos %}
+    <section class="folha folha-fotos">
+
+    <header class="cabecalho">
+      <div class="marca">
+        <img src="{{ url_for('static', filename='img/logo-impressao.png') }}" alt="{{ empresa.nome }}">
+        <div class="dados-empresa">
+          <strong>{{ empresa.nome }}</strong>
+          <div>Registro fotográfico na entrada</div>
+        </div>
+      </div>
+
+      <div class="identificacao">
+        <div class="tipo">ANEXO</div>
+        <div class="numero">nº {{ '%04d'|format(ordem.id) }}</div>
+        <div>{{ ordem.cliente }}</div>
+        <div>{{ ordem.equipamento }}{% if ordem.marca %} - {{ ordem.marca }}{% endif %}</div>
+      </div>
+    </header>
+
+    <div class="grade-fotos">
+      {% for f in fotos %}
+      <img src="{{ url_for('foto', nome=f.arquivo) }}" alt="Foto {{ loop.index }} do equipamento">
+      {% endfor %}
+    </div>
+
+    <footer class="rodape-doc">{{ fotos|length }} foto(s) · Documento emitido em {{ emitido }}</footer>
+    </section>
+    {% endif %}
 
     <div class="barra-doc nao-imprimir">
         <a href="{{ url_for('detalhe', ordem_id=ordem.id) }}" class="bt bt-sec">Voltar</a>
@@ -133,7 +152,7 @@
         {% else %}
         <a href="{{ url_for('documento', ordem_id=ordem.id, fotos=1) }}" class="bt bt-sec">Incluir fotos</a>
         {% endif %}
-        
+
         <button type="button" class="bt" onclick="window.print()">Imprimir / Salvar PDF</button>
     </div>
 </body>
