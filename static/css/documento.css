@@ -131,7 +131,12 @@ body.doc-body {
 .assinaturas span { display: block; font-weight: 700; }
 
 /* ---------- Fotos ---------- */
-.grade-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grade-fotos { 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); gap: 10px; 
+}
+
+.folha-fotos .grade-fotos img { height: 70mm; }
 
 .grade-fotos img {
   width: 100%;
@@ -152,6 +157,7 @@ body.doc-body {
   .duas { grid-template-columns: 1fr; }
   .duas .caixa { margin-bottom: 0; }
   .grade-fotos { grid-template-columns: repeat(2, 1fr); }
+  .folha-fotos .grade-fotos img { height: 38mm; }
 }
 
 /* ---------- Papel ---------- */
@@ -168,6 +174,14 @@ body.doc-body {
     box-shadow: none;
   }
 
+    .folha-fotos {
+    break-before: page;
+    page-break-before: always;      /* nome antigo, para navegadores mais velhos */
+  }
+
+  .folha-fotos .grade-fotos { grid-template-columns: repeat(2, 1fr); }
+  .folha-fotos .grade-fotos img { height: 70mm; }
+  
   /* garante o layout de papel mesmo se o PDF for gerado no celular */
   .cabecalho { flex-direction: row; }
   .identificacao { text-align: right; }
