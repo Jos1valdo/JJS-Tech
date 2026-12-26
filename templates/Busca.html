@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block titulo %}Busca{% endblock %}
+
+{% block conteudo %}
+<h2>Busca</h2>
+
+{% if not termo %}
+  <div class="vazio">Digite no campo de busca do menu: número da OS, nome, telefone, equipamento, marca ou série.</div>
+{% else %}
+  <p class="subtitulo">{{ ordens|length }} resultado(s) para "{{ termo }}"</p>
+
+  {% if not ordens %}
+    <div class="vazio">Nada encontrado. Tente outra palavra ou menos termos.</div>
+  {% endif %}
+
+  {% for os in ordens %}
+    {% include "_card_os.html" %}
+  {% endfor %}
+{% endif %}
+{% endblock %}

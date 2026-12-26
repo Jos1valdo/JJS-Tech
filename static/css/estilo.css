@@ -597,4 +597,50 @@ button:hover { background: var(--azul-escuro); }
 
 @media (max-width: 720px) {
   .galeria img { width: 96px; height: 96px; }
+  .form-excluir { margin-left: 0; width: 100%; }
+  .form-excluir button { width: 100%; }
 }
+
+/* ---------- Busca no menu ---------- */
+.busca-menu { margin: 0 4px 14px; }
+
+.busca-menu input {
+  background: #121a26;
+  border: 1px solid #1f2a3a;
+  color: var(--menu-texto);
+}
+
+.busca-menu input::placeholder { color: #6f7f93; }
+
+/* ---------- Botões de exclusão ---------- */
+.btn-excluir {
+  background: transparent;
+  color: #c0362c;
+  border: 1px solid #c0362c;
+}
+
+.btn-excluir:hover { background: #fdecea; }
+.form-excluir { margin-left: auto; }     /* empurra para a direita */
+
+/* ---------- Foto com botão de excluir ---------- */
+.foto-item { position: relative; }
+
+.foto-excluir {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+  line-height: 24px;
+}
+
+.foto-excluir:hover { background: #c0362c; }
+
+/* ---------- Histórico: números menores nos valores ---------- */
+.cartao-numero-menor { font-size: 24px; }
+
+.bloco a { color: var(--azul-escuro); }

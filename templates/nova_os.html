@@ -3,8 +3,11 @@
 {% block titulo %}JJS Tech - Informática{% endblock %}
 
 {% block conteudo %}
-<h2>Nova ordem de serviço</h2>
-<p class="subtitulo">Preencha os campos dados do cliente e do equipamento</p>
+<h2>{% if modo == 'editar' %}Editar OS nº {{ ordem.id }}{% else %}Nova ordem de serviço{% endif %}</h2>
+<p class="subtitulo">
+  {% if modo == 'editar' %}Altere os dados e os itens. As fotos já enviadas são gerenciadas na página da OS.
+  {% else %}Preencha os campos dados do cliente e do equipamento.{% endif %}
+</p>
 
 <form method="post" enctype="multipart/form-data" class="layout-os">
 
@@ -88,7 +91,9 @@
 
     <fieldset>
       <legend>Fotos do equipamento</legend>
-      <label for="fotos">Registre o estado do aparelho na entrada (até 10 fotos)</label>
+      <label for="fotos">
+        {% if modo == 'editar' %}Adicionar mais fotos (esta OS já tem {{ fotos|length }}){% else %}Registre o estado do aparelho na entrada (até 10 fotos){% endif %}
+      </label>
       <input type="file" id="fotos" name="fotos" accept="image/*" multiple>
       <div id="contador-fotos" class="suave"></div>
       <div id="previa-fotos" class="galeria"></div>
@@ -100,9 +105,11 @@
     </fieldset>
   </div>
 
-  <button type="submit" class="bon-salvar">Salvar Ordem de Serviço</button>
-  <a href="{{ url_for('index') }}" class="btn-cancelar">Cancelar</a>
-
+    <button type="submit" class="btn-salvar">
+      {% if modo == 'editar' %}Salvar alterações{% else %}Salvar Ordem de Serviço{% endif %}
+    </button>
+      <a href="{{ url_for('detalhe', ordem_id=ordem.id) if modo == 'editar' else url_for('index') }}"
+      class="btn-cancelar">Cancelar</a>
 </form>
 {% endblock %}
 

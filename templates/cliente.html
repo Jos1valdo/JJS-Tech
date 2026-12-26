@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ nome }}{% endblock %}
+
+{% block conteudo %}
+<h2>{{ nome }}</h2>
+<p class="subtitulo">Histórico de ordens de serviço deste cliente.</p>
+
+<div class="cartoes">
+  <div class="cartao cartao-azul">
+    <span class="cartao-titulo">Ordens de serviço</span>
+    <span class="cartao-numero">{{ resumo.qtd }}</span>
+  </div>
+  <div class="cartao cartao-verde">
+    <span class="cartao-titulo">Finalizadas (valor)</span>
+    <span class="cartao-numero cartao-numero-menor">{{ resumo.faturado|brl }}</span>
+  </div>
+  <div class="cartao cartao-amarelo">
+    <span class="cartao-titulo">Em aberto (valor)</span>
+    <span class="cartao-numero cartao-numero-menor">{{ resumo.em_aberto|brl }}</span>
+  </div>
+</div>
+
+{% for os in ordens %}
+  {% include "_card_os.html" %}
+{% endfor %}
+{% endblock %}

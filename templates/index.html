@@ -33,5 +33,22 @@
 </div>
 
 <h3 class="titulo-secao">Últimas ordens de serviço</h3>
-<div class="vazio">Nenhuma ordem de serviço cadastrada ainda.</div>
+
+{% if ultimas %}
+  <div class="ultimas">
+    {% for os in ultimas %}
+    <a href="{{ url_for('detalhe', ordem_id=os.id) }}" class="ultima-linha">
+      <span class="ultima-num">nº {{ os.id }}</span>
+      <span class="ultima-info">
+        <strong>{{ os.cliente }}</strong>
+        <span class="suave">{{ os.equipamento }}</span>
+      </span>
+      <span class="tag tag-{{ os.status }}">{{ NOMES_STATUS[os.status] }}</span>
+      <span class="ultima-total">{{ os.total|brl }}</span>
+    </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="vazio">Nenhuma ordem de serviço cadastrada ainda.</div>
+{% endif %}
 {% endblock %}

@@ -8,8 +8,9 @@ from flask import (Flask, render_template, abort, request, redirect,
 from werkzeug.security import check_password_hash
 from banco import (criar_tabelas, resumo_painel, salvar_ordem,
                    listar_ordens, mudar_status, buscar_ordem, listar_itens, listar_fotos,
-                   adicionar_foto)
-from fotos import salvar_imagem, PASTA_FOTOS, MAX_FOTOS_POR_ENVIO
+                   adicionar_foto, atualizar_ordem, excluir_ordem, excluir_foto, 
+                   buscar_ordens, historico_cliente)
+from fotos import salvar_imagem, apagar_arquivo, PASTA_FOTOS, MAX_FOTOS_POR_ENVIO
 from datetime import datetime
 
 load_dotenv() # lê o arquivo .env
@@ -114,28 +115,8 @@ def para_numero(texto):
     texto = (texto or "").strip().replace(",", ".")
     return float(texto) if texto else 0.0
 
-@app.route("/sair")
-def sair():
-    session.clear()
-    return redirect(url_for("login"))
-
-@app.route("/")
-@login_required
-def index():
-    #resumo = {
-     #   "orcamento": {"qtd": 0, "valor": 0},
-     #   "aprovado": {"qtd": 0, "valor": 0},
-     #   "finalizado": {"qtd": 0, "valor": 0},
-    #}
-    return render_template("index.html", ativo="index", resumo=resumo_painel(), ultimas=listar_ordens(limite=5))
-
-@app.route("/nova-os", methods=["GET", "POST"])
-@login_required
-def nova_os():
-    if request.method == "GET":
-        return render_template("nova_os.html", ativo="nova", dados=MultiDict())
-
-    f = request.form
+def validar_formulario(f):
+    """Valida o formulário de OS. Devolve (dados, itens, erros)."""
     erros = []
 
     cliente = f.get("cliente", "").strip()
@@ -145,7 +126,6 @@ def nova_os():
     if not equipamento:
         erros.append("Informe o equipamento.")
 
-    # Itens: só entram as linhas com descrição preenchida
     itens = []
     for descricao, valor in zip(f.getlist("item_descricao"), f.getlist("item_valor")):
         descricao = descricao.strip()
@@ -171,11 +151,6 @@ def nova_os():
     if desconto < 0 or desconto > subtotal:
         erros.append("O desconto não pode ser negativo nem maior que o subtotal.")
 
-    if erros:
-        for erro in erros:
-            flash(erro, "erro")
-        return render_template("nova_os.html", ativo="nova", dados=f)
-
     dados = {
         "cliente": cliente,
         "telefone": f.get("telefone", "").strip(),
@@ -188,6 +163,46 @@ def nova_os():
         "observacoes": f.get("observacoes", "").strip(),
         "desconto": desconto,
     }
+    return dados, itens, erros
+
+
+def ordem_para_form(ordem, itens):
+    """Monta os dados da OS no mesmo formato do formulário, para pré-preencher a edição."""
+    campos = ["cliente", "telefone", "documento", "equipamento", "marca",
+              "serie", "defeito", "acessorios", "observacoes"]
+    pares = [(campo, ordem[campo] or "") for campo in campos]
+    pares.append(("desconto", ordem["desconto"] or ""))
+    for item in itens:
+        pares.append(("item_descricao", item["descricao"]))
+        pares.append(("item_valor", item["valor"]))
+    return MultiDict(pares)
+
+@app.route("/sair")
+def sair():
+    session.clear()
+    return redirect(url_for("login"))
+
+@app.route("/")
+@login_required
+def index():
+    #resumo = {
+     #   "orcamento": {"qtd": 0, "valor": 0},
+     #   "aprovado": {"qtd": 0, "valor": 0},
+     #   "finalizado": {"qtd": 0, "valor": 0},
+    #}
+    return render_template("index.html", ativo="index", resumo=resumo_painel(), ultimas=listar_ordens(limite=5))
+
+@app.route("/nova-os", methods=["GET", "POST"])
+@login_required
+def nova_os():
+    if request.method == "GET":
+        return render_template("nova_os.html", ativo="nova", dados=MultiDict(), modo="nova")
+
+    dados, itens, erros = validar_formulario(request.form)
+    if erros:
+        for erro in erros:
+            flash(erro, "erro")
+        return render_template("nova_os.html", ativo="nova", dados=request.form, modo="nova")
 
     ordem_id = salvar_ordem(dados, itens)
     salvas, recusadas = guardar_fotos(ordem_id, request.files.getlist("fotos"))
@@ -276,6 +291,98 @@ def documento(ordem_id):
         empresa=EMPRESA,
         emitido=datetime.now().strftime("%d/%m/%Y às %H:%M"),
     )
+
+@app.route("/ordem/<int:ordem_id>/editar", methods=["GET", "POST"])
+@login_required
+def editar(ordem_id):
+    ordem = buscar_ordem(ordem_id)
+    if ordem is None:
+        abort(404)
+    if ordem["status"] == "finalizado":
+        flash("Uma OS finalizada não pode ser editada.", "erro")
+        return redirect(url_for("detalhe", ordem_id=ordem_id))
+
+    if request.method == "GET":
+        dados = ordem_para_form(ordem, listar_itens(ordem_id))
+        return render_template("nova_os.html", ativo=ordem["status"], dados=dados,
+                               modo="editar", ordem=ordem, fotos=listar_fotos(ordem_id))
+
+    dados, itens, erros = validar_formulario(request.form)
+    if erros:
+        for erro in erros:
+            flash(erro, "erro")
+        return render_template("nova_os.html", ativo=ordem["status"], dados=request.form,
+                               modo="editar", ordem=ordem, fotos=listar_fotos(ordem_id))
+
+    if not atualizar_ordem(ordem_id, dados, itens):
+        flash("Não foi possível salvar: a OS foi finalizada.", "erro")
+        return redirect(url_for("detalhe", ordem_id=ordem_id))
+
+    salvas, recusadas = guardar_fotos(ordem_id, request.files.getlist("fotos"))
+    mensagem = f"OS nº {ordem_id} atualizada."
+    if salvas:
+        mensagem += f" {salvas} foto(s) adicionada(s)."
+    flash(mensagem, "ok")
+    if recusadas:
+        flash(f"{recusadas} arquivo(s) não foram aceitos como foto.", "erro")
+    return redirect(url_for("detalhe", ordem_id=ordem_id))
+
+
+@app.route("/ordem/<int:ordem_id>/excluir", methods=["POST"])
+@login_required
+def excluir(ordem_id):
+    arquivos = excluir_ordem(ordem_id)
+    if arquivos is None:
+        flash("Só é possível excluir orçamentos que ainda não foram aprovados.", "erro")
+        return redirect(url_for("detalhe", ordem_id=ordem_id))
+
+    for nome in arquivos:          # o banco já apagou os registros; agora os arquivos
+        apagar_arquivo(nome)
+
+    flash(f"OS nº {ordem_id} excluída.", "ok")
+    return redirect(url_for("lista", status="orcamento"))
+
+
+@app.route("/ordem/<int:ordem_id>/fotos/<int:foto_id>/excluir", methods=["POST"])
+@login_required
+def remover_foto(ordem_id, foto_id):
+    nome = excluir_foto(ordem_id, foto_id)
+    if nome is None:
+        flash("Não foi possível excluir essa foto.", "erro")
+    else:
+        apagar_arquivo(nome)
+        flash("Foto excluída.", "ok")
+    return redirect(url_for("detalhe", ordem_id=ordem_id))
+
+
+@app.route("/busca")
+@login_required
+def busca():
+    termo = request.args.get("q", "").strip()
+    ordens = buscar_ordens(termo) if termo else []
+    return render_template("busca.html", ativo="busca", termo=termo, ordens=ordens)
+
+
+@app.route("/cliente/historico")
+@login_required
+def historico():
+    nome = request.args.get("nome", "").strip()
+    telefone = request.args.get("telefone", "").strip()
+    if not nome:
+        abort(404)
+
+    ordens = historico_cliente(nome, telefone)
+    if not ordens:
+        abort(404)
+
+    resumo = {
+        "qtd": len(ordens),
+        "faturado": sum(o["total"] for o in ordens if o["status"] == "finalizado"),
+        "em_aberto": sum(o["total"] for o in ordens if o["status"] != "finalizado"),
+    }
+    return render_template("cliente.html", ativo="busca", nome=ordens[0]["cliente"],
+                           ordens=ordens, resumo=resumo)
+
 
 if __name__ == "__main__":
     app.run(debug=True) 

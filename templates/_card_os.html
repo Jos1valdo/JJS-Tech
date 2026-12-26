@@ -1,0 +1,41 @@
+<!--O cartão OS agora aparece na lista, na busca e no histórico-->
+<article class="os-card">
+
+  <div class="os-topo">
+    <strong>OS nº {{ os.id }}</strong>
+    <span class="tag tag-{{ os.status }}">{{ NOMES_STATUS[os.status] }}</span>
+  </div>
+
+  <div class="os-corpo">
+    <div>
+      <div class="os-cliente">{{ os.cliente }}</div>
+      <div class="suave">{{ os.equipamento }}{% if os.marca %} · {{ os.marca }}{% endif %}</div>
+      {% if os.telefone %}<div class="suave">{{ os.telefone }}</div>{% endif %}
+      {% if os.defeito %}<div class="os-defeito">{{ os.defeito }}</div>{% endif %}
+    </div>
+
+    <div class="os-valores">
+      <div class="os-total">{{ os.total|brl }}</div>
+      <div class="suave">Entrada: {{ os.criada_em|data_br }}</div>
+      {% if os.aprovada_em %}<div class="suave">Aprovada: {{ os.aprovada_em|data_br }}</div>{% endif %}
+      {% if os.finalizada_em %}<div class="suave">Finalizada: {{ os.finalizada_em|data_br }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="os-acoes">
+    <a href="{{ url_for('detalhe', ordem_id=os.id) }}" class="btn-sec">Ver detalhes</a>
+    <a href="{{ url_for('documento', ordem_id=os.id) }}" class="btn-sec btn-destaque" target="_blank" rel="noopener">Imprimir / PDF</a>
+
+    {% if os.status == 'orcamento' %}
+      <form method="post" action="{{ url_for('aprovar', ordem_id=os.id) }}">
+        <button type="submit" class="btn-aprovar">Marcar aprovado</button>
+      </form>
+    {% elif os.status == 'aprovado' %}
+      <form method="post" action="{{ url_for('finalizar', ordem_id=os.id) }}"
+            onsubmit="return confirm('Marcar a OS nº {{ os.id }} como finalizada?')">
+        <button type="submit" class="btn-finalizar">Serviço finalizado</button>
+      </form>
+    {% endif %}
+  </div>
+
+</article>
