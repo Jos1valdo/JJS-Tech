@@ -586,6 +586,13 @@ button:hover { background: var(--azul-escuro); }
   text-decoration: none;
 }
 
+.btn-destaque {
+  border-color: var(--azul);
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.btn-destaque:hover { background: var(--azul-claro); }
 .btn-sec:hover { background: var(--fundo); }
 
 @media (max-width: 720px) {
