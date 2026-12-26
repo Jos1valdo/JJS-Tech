@@ -35,7 +35,7 @@
   </div>
 
   <div class="os-acoes">
-      <a href="{{ url_for('detalhe', ordem_id=os.id) }}" class="btn-sec">Ver detalhes</a>
+      <a href="{{ url_for('detalhe', ordem_id=os.id) }}" class="btn-sec btn-destaque">Ver detalhes</a>
     {% if os.status == 'orcamento' %}
       <form method="post" action="{{ url_for('aprovar', ordem_id=os.id) }}">
         <button type="submit" class="btn-aprovar">Marcar aprovado</button>
